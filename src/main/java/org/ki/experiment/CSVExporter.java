@@ -1,69 +1,59 @@
 package org.ki.experiment;
 
-import java.io.*;
-import java.util.*;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 
 public class CSVExporter {
-    
-    public static void exportFitnessHistory(String filename, Map<String, List<Double>> strategyHistories) {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
+
+    public static void exportFitnessCurves(
+            String filename,
+            Map<String, List<Double>> methodToCurve
+    ) {
+        try (FileWriter fw = new FileWriter(filename)) {
+
             // Header
-            writer.print("Generation");
-            for (String strategy : strategyHistories.keySet()) {
-                writer.print("," + strategy);
+            fw.write("Generation");
+            for (String key : methodToCurve.keySet()) {
+                fw.write("," + key);
             }
-            writer.println();
-            
-            // Determine max generations
-            int maxGenerations = strategyHistories.values().stream()
-                .mapToInt(List::size)
-                .max().orElse(0);
-            
-            // Write data rows
-            for (int gen = 0; gen < maxGenerations; gen++) {
-                writer.print(gen);
-                for (List<Double> history : strategyHistories.values()) {
-                    if (gen < history.size()) {
-                        writer.print("," + history.get(gen));
-                    } else {
-                        writer.print(",");
-                    }
+            fw.write("\n");
+
+            int generations = methodToCurve.values().iterator().next().size();
+
+            for (int g = 0; g < generations; g++) {
+                fw.write(String.valueOf(g));
+                for (String key : methodToCurve.keySet()) {
+                    fw.write("," + methodToCurve.get(key).get(g));
                 }
-                writer.println();
+                fw.write("\n");
             }
-            
-            System.out.println("CSV file written successfully: " + filename);
+
         } catch (IOException e) {
-            System.err.println("Error writing CSV file: " + e.getMessage());
             e.printStackTrace();
         }
     }
-    
-    public static void exportDetailedResults(String filename, 
-                                            Map<String, List<ExperimentResult>> allResults) {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
-            // Header
-            writer.println("Strategy,Run,FinalFitness,ConvergenceGeneration");
-            
-            // Data
-            for (Map.Entry<String, List<ExperimentResult>> entry : allResults.entrySet()) {
-                String strategy = entry.getKey();
-                List<ExperimentResult> results = entry.getValue();
-                
-                for (int run = 0; run < results.size(); run++) {
-                    ExperimentResult result = results.get(run);
-                    writer.printf("%s,%d,%.2f,%d\n", 
-                        strategy, 
-                        run + 1, 
-                        result.getFinalFitness(), 
-                        result.getConvergenceGeneration());
-                }
-            }
-            
-            System.out.println("Detailed results written successfully: " + filename);
+
+    public static void exportSummary(
+            String filename,
+            String method,
+            double avgFinal,
+            double stdFinal,
+            double avgConv,
+            double avgRuntime
+    ) {
+        try (FileWriter fw = new FileWriter(filename, true)) {
+
+            fw.write(method + ","
+                    + avgFinal + ","
+                    + stdFinal + ","
+                    + avgConv + ","
+                    + avgRuntime + "\n");
+
         } catch (IOException e) {
-            System.err.println("Error writing detailed results: " + e.getMessage());
             e.printStackTrace();
         }
     }
 }
+

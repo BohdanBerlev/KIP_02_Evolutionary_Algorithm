@@ -36,4 +36,15 @@ public class Population {
         }
         return best;
     }
+
+    public double getAverageFitness() {
+        if (individuals.isEmpty()) return 0;
+
+        double sum = 0;
+        for (Chromosome c : individuals) {
+            sum += c.getFitness();
+        }
+        return sum / individuals.size();
+    }
+
 }

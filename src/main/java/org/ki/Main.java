@@ -1,10 +1,6 @@
 package org.ki;
 
-import org.ki.experiment.ExperimentRunner;
 import org.ki.experiment.SelectionComparison;
-import org.ki.genetic.TournamentSelection;
-import org.ki.genetic.RouletteSelection;
-import org.ki.genetic.RankSelection;
 
 /**
  * Main entrypoint with simple comment/uncomment switches.
@@ -30,7 +26,7 @@ public class Main {
         // === UNCOMMENT ONE of the following blocks ===
 
         // 1) Comparison suite (uncomment to run)
-         new SelectionComparison().runComparison();
+         //new SelectionComparison().runComparison();
 
         // 2) Default single experiment (uncomment to run)
         // new ExperimentRunner().run();
